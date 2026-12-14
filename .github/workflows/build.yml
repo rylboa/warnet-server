@@ -1,0 +1,16 @@
+name: Build Server EXE
+on: [push]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install flask pyinstaller
+      - run: pyinstaller --onefile --add-data "dashboard.html;." server.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WarnetServer-EXE
+          path: dist/server.exe
