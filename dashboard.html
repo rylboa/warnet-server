@@ -645,6 +645,93 @@ async function loadPesan(){
 if(Notification.permission === 'default'){ Notification.requestPermission(); }
 setInterval(loadPesan, 3000); loadPesan();
 </script>
+  <!-- TOMBOL AKTIFIN SUARA - WAJIB DIKLIK SEKALI PAS BUKA KASIR -->
+<div id="aktifkan-suara" style="position:fixed; top:0; left:0; right:0; z-index:10000; background:#ef4444; color:white; text-align:center; padding:14px; font-weight:bold; font-size:16px; cursor:pointer;" onclick="aktifkanSuara()">
+  🔇 KLIK DISINI UNTUK AKTIFKAN SUARA PANGGILAN - KLIK SEKALI AJA
+</div>
+<button onclick="tesBunyi()" style="position:fixed; top:60px; right:20px; z-index:9999; background:#f59e0b; border:none; padding:8px 14px; border-radius:8px; font-weight:bold; cursor:pointer;">🔊 TES BUNYI</button>
+
+<div id="popup-pesan" style="display:none; position:fixed; right:20px; bottom:20px; z-index:9999; width:340px; background:#111827; border:2px solid #10b981; border-radius:16px; padding:18px;">
+  <div style="display:flex; justify-content:space-between;"><b style="color:#34d399; font-size:18px;">💬 PESAN BARU!</b><button onclick="tutupPopup()" style="background:#1f2937; color:white; border:none; padding:4px 10px; border-radius:8px; cursor:pointer;">X</button></div>
+  <div id="popup-isi" style="margin-top:10px; font-size:16px; color:white;"></div>
+  <button onclick="tutupPopup()" style="margin-top:12px; width:100%; background:#10b981; color:white; border:none; padding:10px; border-radius:10px; font-weight:bold; cursor:pointer;">OK, SUDAH DIBACA</button>
+</div>
+
+<script>
+let audioCtx = null;
+let suaraAktif = false;
+let intervalBunyi = null;
+
+function aktifkanSuara(){
+  try{
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    audioCtx.resume();
+  }catch(e){}
+  suaraAktif = true;
+  document.getElementById('aktifkan-suara').style.display = 'none';
+  bunyiDing();
+  alert('Suara sudah aktif! Sekarang kalau ada panggilan, pasti bunyi.');
+}
+
+function bunyiDingSekali(){
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  [880, 1100, 1320, 1760].forEach((freq, i)=>{
+    const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    o.frequency.value = freq; o.type = 'sine';
+    const t = audioCtx.currentTime + i*0.25;
+    g.gain.setValueAtTime(0.5, t);
+    g.gain.exponentialRampToValueAtTime(0.01, t+0.3);
+    o.start(t); o.stop(t+0.35);
+  });
+}
+
+function bunyiDing(){
+  // Bunyi 3x berulang biar kedengeran
+  bunyiDingSekali();
+  setTimeout(bunyiDingSekali, 600);
+  setTimeout(bunyiDingSekali, 1200);
+  // Kalau popup belum ditutup, bunyi terus tiap 3 detik
+  clearInterval(intervalBunyi);
+  intervalBunyi = setInterval(()=>{ 
+    if(document.getElementById('popup-pesan').style.display === 'block') bunyiDingSekali(); 
+    else clearInterval(intervalBunyi);
+  }, 3000);
+}
+
+function tesBunyi(){ if(!suaraAktif) aktifkanSuara(); else bunyiDing(); }
+
+function tutupPopup(){ 
+  document.getElementById('popup-pesan').style.display = 'none'; 
+  clearInterval(intervalBunyi);
+}
+
+let jumlahPesanTerakhir = 0;
+async function loadPesan(){
+  try{
+    const r = await fetch('/pesan'); const data = await r.json();
+    document.getElementById('pesan-count').textContent = data.length;
+    document.getElementById('pesan-list').innerHTML = data.length ? data.slice().reverse().map(p=>`<div style="background:#0e111a; padding:10px 12px; border-radius:8px;"><b style="color:#6ee7b7;">${p.pc}</b> <span style="color:#64748b;">${p.jam}</span><br>${p.pesan}</div>`).join('') : 'Belum ada pesan...';
+    if(data.length > jumlahPesanTerakhir){
+      const baru = data[data.length - 1];
+      // FIX: Bunyi walau pesan pertama, asal bukan load pertama kali doang
+      if(jumlahPesanTerakhir !== 0 || data.length === 1){
+        if(suaraAktif) bunyiDing();
+        // Kalau suara belum aktif, popup tetap muncul + kedip
+        document.getElementById('popup-isi').innerHTML = `<b style="color:#fbbf24;">${baru.pc} - ${baru.jam}</b><br>${baru.pesan}`;
+        document.getElementById('popup-pesan').style.display = 'block';
+        document.title = "🔔 PESAN BARU! - " + baru.pc;
+        setTimeout(()=>{ document.title = "Dashboard Kasir Warnet"; }, 5000);
+        if(Notification.permission === 'granted'){ new Notification(`Pesan dari ${baru.pc}`, {body: baru.pesan}); }
+      }
+      jumlahPesanTerakhir = data.length;
+    }
+  }catch(e){}
+}
+if(Notification.permission === 'default'){ Notification.requestPermission(); }
+setInterval(loadPesan, 2000); loadPesan();
+</script>
   <body>
     <main class="app-shell">
       <header class="topbar">
