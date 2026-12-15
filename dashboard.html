@@ -578,6 +578,73 @@
       }
     </style>
   </head>
+  <!-- POPUP PESAN BARU -->
+<div id="popup-pesan" style="display:none; position:fixed; right:20px; bottom:20px; z-index:9999; width:340px; background:#111827; border:2px solid #10b981; border-radius:16px; padding:18px; box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <b style="color:#34d399; font-size:18px;">💬 PESAN BARU!</b>
+    <button onclick="tutupPopup()" style="background:#1f2937; color:white; border:none; padding:4px 10px; border-radius:8px; cursor:pointer;">X</button>
+  </div>
+  <div id="popup-isi" style="margin-top:10px; font-size:16px; color:white; line-height:1.5;"></div>
+  <button onclick="tutupPopup()" style="margin-top:12px; width:100%; background:#10b981; color:white; border:none; padding:10px; border-radius:10px; font-weight:bold; cursor:pointer;">OK, SUDAH DIBACA</button>
+</div>
+
+<!-- Suara Ding -->
+<audio id="ding-sound" preload="auto">
+  <source src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// Aktifin suara pas kasir pertama kali klik dashboard (aturan browser)
+let suaraAktif = false;
+document.addEventListener('click', ()=>{ suaraAktif = true; }, {once:true});
+
+let jumlahPesanTerakhir = 0;
+function bunyiDing(){
+  // Cara 1: File MP3
+  try{ document.getElementById('ding-sound').play(); }catch(e){}
+  // Cara 2: Beep pakai Web Audio (cadangan kalau MP3 gagal)
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [880, 1100, 1320].forEach((freq, i)=>{
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value = freq; o.type = 'sine';
+      g.gain.setValueAtTime(0.3, ctx.currentTime + i*0.2);
+      o.start(ctx.currentTime + i*0.2); o.stop(ctx.currentTime + i*0.2 + 0.3);
+    });
+  }catch(e){}
+}
+
+function tutupPopup(){ document.getElementById('popup-pesan').style.display = 'none'; }
+
+// Timpa fungsi loadPesan yang lama dengan yang baru ini
+async function loadPesan(){
+  try{
+    const r = await fetch('/pesan'); const data = await r.json();
+    document.getElementById('pesan-count').textContent = data.length;
+    document.getElementById('pesan-list').innerHTML = data.length ? data.slice().reverse().map(p=>`<div style="background:#0e111a; padding:10px 12px; border-radius:8px;"><b style="color:#6ee7b7;">${p.pc}</b> <span style="color:#64748b;">${p.jam}</span><br>${p.pesan}</div>`).join('') : 'Belum ada pesan...';
+    
+    // Kalau ada pesan baru, bunyi + popup!
+    if(data.length > jumlahPesanTerakhir){
+      const baru = data[data.length - 1];
+      if(jumlahPesanTerakhir !== 0){ // Jangan bunyi pas pertama load
+        bunyiDing();
+        document.getElementById('popup-isi').innerHTML = `<b style="color:#fbbf24;">${baru.pc} - ${baru.jam}</b><br>${baru.pesan}`;
+        document.getElementById('popup-pesan').style.display = 'block';
+        // Auto tutup 10 detik
+        setTimeout(tutupPopup, 10000);
+        // Notifikasi Windows juga (kalau kasir izinin)
+        if(Notification.permission === 'granted'){
+          new Notification(`Pesan dari ${baru.pc}`, {body: baru.pesan});
+        }
+      }
+      jumlahPesanTerakhir = data.length;
+    }
+  }catch(e){}
+}
+if(Notification.permission === 'default'){ Notification.requestPermission(); }
+setInterval(loadPesan, 3000); loadPesan();
+</script>
   <body>
     <main class="app-shell">
       <header class="topbar">
