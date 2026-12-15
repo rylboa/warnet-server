@@ -45,9 +45,12 @@ def kunci(pc_id):
 def bunyi_kasir():
     if not HAS_SOUND: return
     try:
-        for _ in range(3):
-            winsound.Beep(1000, 300); time.sleep(0.15)
-            winsound.Beep(1200, 300); time.sleep(0.2)
+        # 5x beep kenceng, gantian nada tinggi-rendah
+        for _ in range(5):
+            winsound.Beep(1500, 400)
+            time.sleep(0.1)
+            winsound.Beep(1000, 400)
+            time.sleep(0.1)
     except: pass
 
 # === INI FIX-NYA: 1 ROUTE UNTUK GET + POST ===
