@@ -643,7 +643,21 @@
 
         <div id="pc-grid" class="pc-grid"></div>
       </section>
-
+<div style="margin-top:24px; background:#131722; border:1px solid #232a3b; border-radius:12px; padding:20px;">
+  <h3 style="margin:0 0 12px; font-family:Outfit; font-size:18px;">💬 Pesan dari Pelanggan <span id="pesan-count" style="background:#f43f5e; color:white; padding:2px 8px; border-radius:20px; font-size:12px;">0</span></h3>
+  <div id="pesan-list" style="display:flex; flex-direction:column; gap:8px; font-size:14px; color:#cbd5e1;">Belum ada pesan...</div>
+  <button onclick="loadPesan()" style="margin-top:12px; background:#181e2c; border:1px solid #323c54; color:white; padding:8px 16px; border-radius:8px; cursor:pointer;">Refresh Pesan</button>
+</div>
+<script>
+async function loadPesan(){
+  try{
+    const r = await fetch('/pesan'); const data = await r.json();
+    document.getElementById('pesan-count').textContent = data.length;
+    document.getElementById('pesan-list').innerHTML = data.length ? data.slice().reverse().map(p=>`<div style="background:#0e111a; padding:10px 12px; border-radius:8px;"><b style="color:#6ee7b7;">${p.pc}</b> <span style="color:#64748b;">${p.jam}</span><br>${p.pesan}</div>`).join('') : 'Belum ada pesan...';
+  }catch(e){}
+}
+setInterval(loadPesan, 3000); loadPesan();
+</script>
       <div class="toast-region" aria-live="polite">
         <span id="toast-message" class="toast-message"></span>
       </div>
