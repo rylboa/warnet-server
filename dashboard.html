@@ -4,996 +4,307 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Warnet Kasir Dashboard</title>
-    <meta
-      name="description"
-      content="Dashboard kasir warnet dark mode gaming untuk kontrol PC01, PC02, dan PC03 melalui API fetch."
-    />
-    <meta property="og:title" content="Warnet Kasir Dashboard" />
-    <meta
-      property="og:description"
-      content="Dashboard kasir warnet dark mode gaming untuk kontrol PC01, PC02, dan PC03 melalui API fetch."
-    />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="description" content="Dashboard kasir warnet dark mode gaming untuk kontrol PC01, PC02, dan PC03 melalui API fetch." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
     <style>
       :root {
-        --bg-canvas: #0b0d12;
-        --bg-surface: #131722;
-        --bg-surface-elevated: #181e2c;
-        --bg-inset: #0e111a;
-        --border-subtle: #232a3b;
-        --border-strong: #323c54;
-        --text-primary: #f1f5f9;
-        --text-secondary: #94a3b8;
-        --text-muted: #64748b;
-        --accent-emerald: #10b981;
-        --accent-emerald-hover: #34d399;
-        --accent-emerald-tint: rgba(16, 185, 129, 0.12);
-        --accent-emerald-border: rgba(16, 185, 129, 0.42);
-        --accent-emerald-text: #6ee7b7;
-        --accent-rose: #f43f5e;
-        --accent-rose-tint: rgba(244, 63, 94, 0.11);
-        --accent-rose-border: rgba(244, 63, 94, 0.36);
-        --accent-rose-text: #fda4af;
+        --bg-canvas: #0b0d12; --bg-surface: #131722; --bg-surface-elevated: #181e2c; --bg-inset: #0e111a;
+        --border-subtle: #232a3b; --border-strong: #323c54;
+        --text-primary: #f1f5f9; --text-secondary: #94a3b8; --text-muted: #64748b;
+        --accent-emerald: #10b981; --accent-emerald-hover: #34d399; --accent-emerald-tint: rgba(16, 185, 129, 0.12);
+        --accent-emerald-border: rgba(16, 185, 129, 0.42); --accent-emerald-text: #6ee7b7;
+        --accent-rose: #f43f5e; --accent-rose-tint: rgba(244, 63, 94, 0.11); --accent-rose-border: rgba(244, 63, 94, 0.36); --accent-rose-text: #fda4af;
         --accent-amber: #f59e0b;
-        --font-display: 'Outfit', ui-sans-serif, system-ui, -apple-system, sans-serif;
-        --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
-        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        --font-display: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+        --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, monospace;
         --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
       }
-
-      *,
-      *::before,
-      *::after {
-        box-sizing: border-box;
-      }
-
-      html,
-      body {
-        margin: 0;
-        padding: 0;
-        min-height: 100%;
-        background-color: var(--bg-canvas);
-        color: var(--text-primary);
-        font-family: var(--font-sans);
-        -webkit-font-smoothing: antialiased;
-        -moz-osx-font-smoothing: grayscale;
-        line-height: 1.5;
-      }
-
-      body {
-        background-image:
-          radial-gradient(ellipse 80% 50% at 50% -10%, rgba(16, 185, 129, 0.08), transparent 65%),
-          linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-          linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-        background-size: 100% 100%, 40px 40px, 40px 40px;
-      }
-
-      .app-shell {
-        max-width: 1280px;
-        margin: 0 auto;
-        padding: 24px 24px 48px;
-      }
-
-      /* Top Bar */
-      .topbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 24px;
-        padding-bottom: 20px;
-        border-bottom: 1px solid var(--border-subtle);
-      }
-
-      .brand {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        white-space: nowrap;
-        flex-shrink: 0;
-      }
-
-      .brand-mark {
-        width: 36px;
-        height: 36px;
-        border-radius: 8px;
-        background: var(--bg-surface-elevated);
-        border: 1px solid var(--border-strong);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--accent-emerald-text);
-      }
-
-      .brand-title {
-        margin: 0;
-        font-family: var(--font-display);
-        font-size: 1.25rem;
-        font-weight: 700;
-        letter-spacing: 0.01em;
-        color: var(--text-primary);
-      }
-
-      .topbar-meta {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-size: 0.875rem;
-        color: var(--text-secondary);
-        white-space: nowrap;
-      }
-
-      .meta-sep {
-        color: var(--text-muted);
-      }
-
-      .topbar-actions {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        flex-shrink: 0;
-      }
-
-      .btn-refresh {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        min-height: 40px;
-        padding: 8px 16px;
-        border-radius: 8px;
-        border: 1px solid var(--border-strong);
-        background: var(--bg-surface);
-        color: var(--text-primary);
-        font-family: var(--font-sans);
-        font-size: 0.875rem;
-        font-weight: 600;
-        cursor: pointer;
-        white-space: nowrap;
-        transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 120ms var(--ease-out);
-      }
-
-      .btn-refresh:hover {
-        background: var(--bg-surface-elevated);
-        border-color: #475569;
-      }
-
-      .btn-refresh:active {
-        transform: translateY(1px);
-      }
-
-      .btn-refresh:focus-visible,
-      .btn:focus-visible {
-        outline: 2px solid var(--accent-emerald);
-        outline-offset: 2px;
-      }
-
-      .btn-refresh.is-spinning svg {
-        animation: spin 650ms linear infinite;
-      }
-
-      @keyframes spin {
-        to {
-          transform: rotate(360deg);
-        }
-      }
-
-      /* Summary Strip */
-      .summary-strip {
-        margin-top: 24px;
-        display: grid;
-        grid-template-columns: 1.4fr 1fr 1fr;
-        background: var(--bg-surface);
-        border: 1px solid var(--border-subtle);
-        border-radius: 12px;
-        overflow: hidden;
-      }
-
-      .summary-cell {
-        padding: 20px 24px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 8px;
-      }
-
-      .summary-cell + .summary-cell {
-        border-left: 1px solid var(--border-subtle);
-      }
-
-      .summary-label {
-        font-size: 0.8125rem;
-        font-weight: 500;
-        color: var(--text-secondary);
-        letter-spacing: 0.01em;
-      }
-
-      .summary-value-row {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 12px;
-      }
-
-      .summary-value {
-        font-family: var(--font-mono);
-        font-variant-numeric: tabular-nums;
-        font-size: 1.875rem;
-        font-weight: 700;
-        line-height: 1.15;
-        color: var(--text-primary);
-      }
-
-      .summary-value.income {
-        color: var(--accent-emerald-text);
-      }
-
-      .summary-sub {
-        font-size: 0.8125rem;
-        color: var(--text-muted);
-        font-variant-numeric: tabular-nums;
-      }
-
-      .sync-state.is-error {
-        color: var(--accent-rose-text);
-      }
-
-      /* Section Heading */
-      .section-header {
-        margin-top: 28px;
-        margin-bottom: 16px;
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 16px;
-        flex-wrap: wrap;
-      }
-
-      .section-title {
-        margin: 0;
-        font-family: var(--font-display);
-        font-size: 1.25rem;
-        font-weight: 600;
-        color: var(--text-primary);
-        text-wrap: balance;
-      }
-
-      .section-hint {
-        font-size: 0.875rem;
-        color: var(--text-secondary);
-      }
-
-      /* PC Grid */
-      .pc-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 20px;
-      }
-
-      /* PC Card */
-      .pc-card {
-        position: relative;
-        background: var(--bg-surface);
-        border: 1px solid var(--border-subtle);
-        border-radius: 12px;
-        padding: 24px;
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-        transition:
-          border-color 180ms var(--ease-out),
-          background-color 180ms var(--ease-out),
-          transform 180ms var(--ease-out);
-      }
-
-      .pc-card[data-state='playing'] {
-        border-color: var(--accent-emerald-border);
-        background:
-          radial-gradient(120% 70% at 50% 0%, rgba(16, 185, 129, 0.08), transparent 70%),
-          var(--bg-surface);
-      }
-
-      .pc-card-top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-      }
-
-      .pc-identity {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-      }
-
-      .pc-icon-box {
-        width: 42px;
-        height: 42px;
-        border-radius: 8px;
-        background: var(--bg-inset);
-        border: 1px solid var(--border-subtle);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--text-secondary);
-        transition: color 180ms var(--ease-out), border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
-      }
-
-      .pc-card[data-state='playing'] .pc-icon-box {
-        color: var(--accent-emerald-text);
-        border-color: var(--accent-emerald-border);
-        background: rgba(16, 185, 129, 0.09);
-      }
-
-      .pc-name {
-        margin: 0;
-        font-family: var(--font-display);
-        font-size: 1.375rem;
-        font-weight: 700;
-        letter-spacing: 0.02em;
-        color: var(--text-primary);
-        line-height: 1.2;
-      }
-
-      .pc-role {
-        font-size: 0.8125rem;
-        color: var(--text-muted);
-      }
-
-      .status-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 6px 10px;
-        border-radius: 6px;
-        font-family: var(--font-mono);
-        font-size: 0.75rem;
-        font-weight: 700;
-        letter-spacing: 0.04em;
-        white-space: nowrap;
-        flex-shrink: 0;
-      }
-
-      .status-badge.locked {
-        background: var(--accent-rose-tint);
-        border: 1px solid var(--accent-rose-border);
-        color: var(--accent-rose-text);
-      }
-
-      .status-badge.playing {
-        background: var(--accent-emerald-tint);
-        border: 1px solid var(--accent-emerald-border);
-        color: var(--accent-emerald-text);
-      }
-
-      /* Timer Block (flat inset divider, no nested card clutter) */
-      .timer-panel {
-        padding: 16px 0;
-        border-top: 1px solid var(--border-subtle);
-        border-bottom: 1px solid var(--border-subtle);
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-
-      .timer-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-      }
-
-      .timer-label {
-        font-size: 0.8125rem;
-        font-weight: 500;
-        color: var(--text-secondary);
-      }
-
-      .timer-rate {
-        font-family: var(--font-mono);
-        font-variant-numeric: tabular-nums;
-        font-size: 0.8125rem;
-        color: var(--text-muted);
-      }
-
-      .timer-digits {
-        font-family: var(--font-mono);
-        font-variant-numeric: tabular-nums;
-        font-size: 2.375rem;
-        font-weight: 700;
-        letter-spacing: 0.03em;
-        line-height: 1.1;
-        color: var(--text-muted);
-      }
-
-      .pc-card[data-state='playing'] .timer-digits {
-        color: var(--text-primary);
-      }
-
-      .progress-track {
-        width: 100%;
-        height: 6px;
-        border-radius: 4px;
-        background: var(--bg-inset);
-        overflow: hidden;
-      }
-
-      .progress-fill {
-        height: 100%;
-        width: 0%;
-        border-radius: 4px;
-        background: var(--accent-emerald);
-        transition: width 350ms var(--ease-out);
-      }
-
-      .timer-foot {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 0.8125rem;
-        color: var(--text-secondary);
-      }
-
-      /* Buttons */
-      .card-actions {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px;
-      }
-
-      .btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        min-height: 44px;
-        padding: 10px 14px;
-        border-radius: 8px;
-        font-family: var(--font-sans);
-        font-size: 0.875rem;
-        font-weight: 700;
-        letter-spacing: 0.01em;
-        cursor: pointer;
-        white-space: nowrap;
-        border: 1px solid transparent;
-        transition:
-          background-color 150ms var(--ease-out),
-          border-color 150ms var(--ease-out),
-          color 150ms var(--ease-out),
-          transform 120ms var(--ease-out),
-          opacity 150ms var(--ease-out);
-      }
-
-      .btn:active:not(:disabled) {
-        transform: translateY(1px);
-      }
-
-      .btn:disabled {
-        opacity: 0.55;
-        cursor: wait;
-      }
-
-      .btn-open {
-        background: var(--accent-emerald);
-        color: #04150e;
-      }
-
-      .btn-open:hover:not(:disabled) {
-        background: var(--accent-emerald-hover);
-      }
-
-      .btn-lock {
-        background: var(--bg-surface-elevated);
-        border-color: var(--border-strong);
-        color: var(--text-primary);
-      }
-
-      .btn-lock:hover:not(:disabled) {
-        background: var(--accent-rose-tint);
-        border-color: var(--accent-rose-border);
-        color: var(--accent-rose-text);
-      }
-
-      /* Feedback Toast */
-      .toast-region {
-        margin-top: 20px;
-        min-height: 24px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        font-size: 0.875rem;
-        color: var(--text-secondary);
-      }
-
-      .toast-message {
-        opacity: 0;
-        transform: translateY(4px);
-        transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
-      }
-
-      .toast-message.is-visible {
-        opacity: 1;
-        transform: translateY(0);
-      }
-
-      .toast-message.is-error {
-        color: var(--accent-rose-text);
-      }
-
-      .toast-message.is-success {
-        color: var(--accent-emerald-text);
-      }
-
-      /* Responsive */
-      @media (max-width: 1024px) {
-        .pc-grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .summary-strip {
-          grid-template-columns: 1fr;
-        }
-
-        .summary-cell + .summary-cell {
-          border-left: none;
-          border-top: 1px solid var(--border-subtle);
-        }
-      }
-
-      @media (max-width: 680px) {
-        .app-shell {
-          padding: 16px 16px 36px;
-        }
-
-        .topbar {
-          flex-wrap: wrap;
-          gap: 12px;
-        }
-
-        .topbar-meta {
-          order: 3;
-          width: 100%;
-          font-size: 0.8125rem;
-        }
-
-        .pc-grid {
-          grid-template-columns: 1fr;
-        }
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        *,
-        *::before,
-        *::after {
-          animation-duration: 0.01ms !important;
-          animation-iteration-count: 1 !important;
-          transition-duration: 0.01ms !important;
-        }
-      }
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; min-height: 100%; background-color: var(--bg-canvas); color: var(--text-primary); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; line-height: 1.5; }
+      body { background-image: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(16, 185, 129, 0.08), transparent 65%), linear-gradient(to right, rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.02) 1px, transparent 1px); background-size: 100% 100%, 40px 40px, 40px 40px; }
+      .app-shell { max-width: 1280px; margin: 0 auto; padding: 24px 24px 48px; }
+      .topbar { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--border-subtle); }
+      .brand { display: flex; align-items: center; gap: 12px; white-space: nowrap; flex-shrink: 0; }
+      .brand-mark { width: 36px; height: 36px; border-radius: 8px; background: var(--bg-surface-elevated); border: 1px solid var(--border-strong); display: inline-flex; align-items: center; justify-content: center; color: var(--accent-emerald-text); }
+      .brand-title { margin: 0; font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; color: var(--text-primary); }
+      .topbar-meta { display: flex; align-items: center; gap: 10px; font-size: 0.875rem; color: var(--text-secondary); white-space: nowrap; }
+      .meta-sep { color: var(--text-muted); }
+      .topbar-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+      .btn-refresh { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-primary); font-family: var(--font-sans); font-size: 0.875rem; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 120ms var(--ease-out); }
+      .btn-refresh:hover { background: var(--bg-surface-elevated); border-color: #475569; }
+      .btn-refresh:active { transform: translateY(1px); }
+      .btn-refresh:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent-emerald); outline-offset: 2px; }
+      .btn-refresh.is-spinning svg { animation: spin 650ms linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .summary-strip { margin-top: 24px; display: grid; grid-template-columns: 1.4fr 1fr 1fr; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 12px; overflow: hidden; }
+      .summary-cell { padding: 20px 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+      .summary-cell + .summary-cell { border-left: 1px solid var(--border-subtle); }
+      .summary-label { font-size: 0.8125rem; font-weight: 500; color: var(--text-secondary); }
+      .summary-value-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+      .summary-value { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 1.875rem; font-weight: 700; line-height: 1.15; color: var(--text-primary); }
+      .summary-value.income { color: var(--accent-emerald-text); }
+      .summary-sub { font-size: 0.8125rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+      .sync-state.is-error { color: var(--accent-rose-text); }
+      .section-header { margin-top: 28px; margin-bottom: 16px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+      .section-title { margin: 0; font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; color: var(--text-primary); }
+      .section-hint { font-size: 0.875rem; color: var(--text-secondary); }
+      .pc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+      .pc-card { position: relative; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 20px; transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out), transform 180ms var(--ease-out); }
+      .pc-card[data-state='playing'] { border-color: var(--accent-emerald-border); background: radial-gradient(120% 70% at 50% 0%, rgba(16, 185, 129, 0.08), transparent 70%), var(--bg-surface); }
+      .pc-card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .pc-identity { display: flex; align-items: center; gap: 12px; }
+      .pc-icon-box { width: 42px; height: 42px; border-radius: 8px; background: var(--bg-inset); border: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); }
+      .pc-card[data-state='playing'] .pc-icon-box { color: var(--accent-emerald-text); border-color: var(--accent-emerald-border); background: rgba(16, 185, 129, 0.09); }
+      .pc-name { margin: 0; font-family: var(--font-display); font-size: 1.375rem; font-weight: 700; letter-spacing: 0.02em; color: var(--text-primary); line-height: 1.2; }
+      .pc-role { font-size: 0.8125rem; color: var(--text-muted); }
+      .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 6px; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; flex-shrink: 0; }
+      .status-badge.locked { background: var(--accent-rose-tint); border: 1px solid var(--accent-rose-border); color: var(--accent-rose-text); }
+      .status-badge.playing { background: var(--accent-emerald-tint); border: 1px solid var(--accent-emerald-border); color: var(--accent-emerald-text); }
+      .timer-panel { padding: 16px 0; border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 10px; }
+      .timer-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .timer-label { font-size: 0.8125rem; font-weight: 500; color: var(--text-secondary); }
+      .timer-rate { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.8125rem; color: var(--text-muted); }
+      .timer-digits { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 2.375rem; font-weight: 700; letter-spacing: 0.03em; line-height: 1.1; color: var(--text-muted); }
+      .pc-card[data-state='playing'] .timer-digits { color: var(--text-primary); }
+      .progress-track { width: 100%; height: 6px; border-radius: 4px; background: var(--bg-inset); overflow: hidden; }
+      .progress-fill { height: 100%; width: 0%; border-radius: 4px; background: var(--accent-emerald); transition: width 350ms var(--ease-out); }
+      .timer-foot { display: flex; align-items: center; gap: 8px; font-size: 0.8125rem; color: var(--text-secondary); }
+      .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 14px; border-radius: 8px; font-family: var(--font-sans); font-size: 0.875rem; font-weight: 700; letter-spacing: 0.01em; cursor: pointer; white-space: nowrap; border: 1px solid transparent; transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 120ms var(--ease-out), opacity 150ms var(--ease-out); }
+      .btn:active:not(:disabled) { transform: translateY(1px); }
+      .btn:disabled { opacity: 0.55; cursor: wait; }
+      .btn-open { background: var(--accent-emerald); color: #04150e; }
+      .btn-open:hover:not(:disabled) { background: var(--accent-emerald-hover); }
+      .btn-lock { background: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary); }
+      .btn-lock:hover:not(:disabled) { background: var(--accent-rose-tint); border-color: var(--accent-rose-border); color: var(--accent-rose-text); }
+
+      /* ===== BARU: TOMBOL PAKET ===== */
+      .paket-label { font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary); margin: -8px 0 -8px; }
+      .paket-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .btn-paket { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; padding: 8px 6px; border-radius: 8px; font-family: var(--font-sans); font-size: 0.85rem; font-weight: 700; cursor: pointer; border: 1px solid transparent; color: white; transition: transform 120ms var(--ease-out), opacity 150ms var(--ease-out), filter 150ms; }
+      .btn-paket:active { transform: translateY(1px); }
+      .btn-paket:hover { filter: brightness(1.12); }
+      .btn-paket small { font-size: 0.72rem; font-weight: 600; opacity: 0.9; font-family: var(--font-mono); }
+      .btn-paket:disabled { opacity: 0.55; cursor: wait; }
+      .paket-1jam { background: #16a34a; }
+      .paket-2jam { background: #d97706; }
+      .paket-3jam { background: #2563eb; }
+      .paket-seharian { background: #9333ea; }
+
+      .toast-region { margin-top: 20px; min-height: 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 0.875rem; color: var(--text-secondary); }
+      .toast-message { opacity: 0; transform: translateY(4px); transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out); }
+      .toast-message.is-visible { opacity: 1; transform: translateY(0); }
+      .toast-message.is-error { color: var(--accent-rose-text); }
+      .toast-message.is-success { color: var(--accent-emerald-text); }
+      @media (max-width: 1024px) { .pc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .summary-strip { grid-template-columns: 1fr; } .summary-cell + .summary-cell { border-left: none; border-top: 1px solid var(--border-subtle); } }
+      @media (max-width: 680px) { .app-shell { padding: 16px 16px 36px; } .topbar { flex-wrap: wrap; gap: 12px; } .topbar-meta { order: 3; width: 100%; font-size: 0.8125rem; } .pc-grid { grid-template-columns: 1fr; } }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
     </style>
   </head>
-  <!-- POPUP PESAN BARU -->
-<div id="popup-pesan" style="display:none; position:fixed; right:20px; bottom:20px; z-index:9999; width:340px; background:#111827; border:2px solid #10b981; border-radius:16px; padding:18px; box-shadow:0 20px 50px rgba(0,0,0,0.6);">
-  <div style="display:flex; justify-content:space-between; align-items:center;">
-    <b style="color:#34d399; font-size:18px;">💬 PESAN BARU!</b>
-    <button onclick="tutupPopup()" style="background:#1f2937; color:white; border:none; padding:4px 10px; border-radius:8px; cursor:pointer;">X</button>
-  </div>
-  <div id="popup-isi" style="margin-top:10px; font-size:16px; color:white; line-height:1.5;"></div>
-  <button onclick="tutupPopup()" style="margin-top:12px; width:100%; background:#10b981; color:white; border:none; padding:10px; border-radius:10px; font-weight:bold; cursor:pointer;">OK, SUDAH DIBACA</button>
-</div>
-
-<!-- Suara Ding -->
-<audio id="ding-sound" preload="auto">
-  <source src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" type="audio/mpeg">
-</audio>
-
-<script>
-// Aktifin suara pas kasir pertama kali klik dashboard (aturan browser)
-let suaraAktif = false;
-document.addEventListener('click', ()=>{ suaraAktif = true; }, {once:true});
-
-let jumlahPesanTerakhir = 0;
-function bunyiDing(){
-  // Cara 1: File MP3
-  try{ document.getElementById('ding-sound').play(); }catch(e){}
-  // Cara 2: Beep pakai Web Audio (cadangan kalau MP3 gagal)
-  try{
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    [880, 1100, 1320].forEach((freq, i)=>{
-      const o = ctx.createOscillator(); const g = ctx.createGain();
-      o.connect(g); g.connect(ctx.destination);
-      o.frequency.value = freq; o.type = 'sine';
-      g.gain.setValueAtTime(0.3, ctx.currentTime + i*0.2);
-      o.start(ctx.currentTime + i*0.2); o.stop(ctx.currentTime + i*0.2 + 0.3);
-    });
-  }catch(e){}
-}
-
-function tutupPopup(){ document.getElementById('popup-pesan').style.display = 'none'; }
-
-// Timpa fungsi loadPesan yang lama dengan yang baru ini
-async function loadPesan(){
-  try{
-    const r = await fetch('/pesan'); const data = await r.json();
-    document.getElementById('pesan-count').textContent = data.length;
-    document.getElementById('pesan-list').innerHTML = data.length ? data.slice().reverse().map(p=>`<div style="background:#0e111a; padding:10px 12px; border-radius:8px;"><b style="color:#6ee7b7;">${p.pc}</b> <span style="color:#64748b;">${p.jam}</span><br>${p.pesan}</div>`).join('') : 'Belum ada pesan...';
-    
-    // Kalau ada pesan baru, bunyi + popup!
-    if(data.length > jumlahPesanTerakhir){
-      const baru = data[data.length - 1];
-      if(jumlahPesanTerakhir !== 0){ // Jangan bunyi pas pertama load
-        bunyiDing();
-        document.getElementById('popup-isi').innerHTML = `<b style="color:#fbbf24;">${baru.pc} - ${baru.jam}</b><br>${baru.pesan}`;
-        document.getElementById('popup-pesan').style.display = 'block';
-        // Auto tutup 10 detik
-        setTimeout(tutupPopup, 10000);
-        // Notifikasi Windows juga (kalau kasir izinin)
-        if(Notification.permission === 'granted'){
-          new Notification(`Pesan dari ${baru.pc}`, {body: baru.pesan});
-        }
-      }
-      jumlahPesanTerakhir = data.length;
-    }
-  }catch(e){}
-}
-if(Notification.permission === 'default'){ Notification.requestPermission(); }
-setInterval(loadPesan, 3000); loadPesan();
-</script>
- 
-  <div id="popup-pesan" style="display:none; position:fixed; right:20px; bottom:20px; z-index:9999; width:340px; background:#111827; border:2px solid #10b981; border-radius:16px; padding:18px;">
-  <div style="display:flex; justify-content:space-between;"><b style="color:#34d399; font-size:18px;">💬 PESAN BARU!</b><button onclick="tutupPopup()" style="background:#1f2937; color:white; border:none; padding:4px 10px; border-radius:8px; cursor:pointer;">X</button></div>
-  <div id="popup-isi" style="margin-top:10px; font-size:16px; color:white;"></div>
-  <button onclick="tutupPopup()" style="margin-top:12px; width:100%; background:#10b981; color:white; border:none; padding:10px; border-radius:10px; font-weight:bold; cursor:pointer;">OK, SUDAH DIBACA</button>
-</div>
-
-<script>
-let audioCtx = null;
-let suaraAktif = false;
-let intervalBunyi = null;
-
-function aktifkanSuara(){
-  try{
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    audioCtx.resume();
-  }catch(e){}
-  suaraAktif = true;
-  document.getElementById('aktifkan-suara').style.display = 'none';
-  bunyiDing();
-  alert('Suara sudah aktif! Sekarang kalau ada panggilan, pasti bunyi.');
-}
-
-function bunyiDingSekali(){
-  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if(audioCtx.state === 'suspended') audioCtx.resume();
-  [880, 1100, 1320, 1760].forEach((freq, i)=>{
-    const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
-    o.connect(g); g.connect(audioCtx.destination);
-    o.frequency.value = freq; o.type = 'sine';
-    const t = audioCtx.currentTime + i*0.25;
-    g.gain.setValueAtTime(0.5, t);
-    g.gain.exponentialRampToValueAtTime(0.01, t+0.3);
-    o.start(t); o.stop(t+0.35);
-  });
-}
-
-function bunyiDing(){
-  // Bunyi 3x berulang biar kedengeran
-  bunyiDingSekali();
-  setTimeout(bunyiDingSekali, 600);
-  setTimeout(bunyiDingSekali, 1200);
-  // Kalau popup belum ditutup, bunyi terus tiap 3 detik
-  clearInterval(intervalBunyi);
-  intervalBunyi = setInterval(()=>{ 
-    if(document.getElementById('popup-pesan').style.display === 'block') bunyiDingSekali(); 
-    else clearInterval(intervalBunyi);
-  }, 3000);
-}
-
-function tesBunyi(){ if(!suaraAktif) aktifkanSuara(); else bunyiDing(); }
-
-function tutupPopup(){ 
-  document.getElementById('popup-pesan').style.display = 'none'; 
-  clearInterval(intervalBunyi);
-}
-
-let jumlahPesanTerakhir = 0;
-async function loadPesan(){
-  try{
-    const r = await fetch('/pesan'); const data = await r.json();
-    document.getElementById('pesan-count').textContent = data.length;
-    document.getElementById('pesan-list').innerHTML = data.length ? data.slice().reverse().map(p=>`<div style="background:#0e111a; padding:10px 12px; border-radius:8px;"><b style="color:#6ee7b7;">${p.pc}</b> <span style="color:#64748b;">${p.jam}</span><br>${p.pesan}</div>`).join('') : 'Belum ada pesan...';
-    if(data.length > jumlahPesanTerakhir){
-      const baru = data[data.length - 1];
-      // FIX: Bunyi walau pesan pertama, asal bukan load pertama kali doang
-      if(jumlahPesanTerakhir !== 0 || data.length === 1){
-        if(suaraAktif) bunyiDing();
-        // Kalau suara belum aktif, popup tetap muncul + kedip
-        document.getElementById('popup-isi').innerHTML = `<b style="color:#fbbf24;">${baru.pc} - ${baru.jam}</b><br>${baru.pesan}`;
-        document.getElementById('popup-pesan').style.display = 'block';
-        document.title = "🔔 PESAN BARU! - " + baru.pc;
-        setTimeout(()=>{ document.title = "Dashboard Kasir Warnet"; }, 5000);
-        if(Notification.permission === 'granted'){ new Notification(`Pesan dari ${baru.pc}`, {body: baru.pesan}); }
-      }
-      jumlahPesanTerakhir = data.length;
-    }
-  }catch(e){}
-}
-if(Notification.permission === 'default'){ Notification.requestPermission(); }
-setInterval(loadPesan, 2000); loadPesan();
-</script>
   <body>
+    <!-- POPUP PESAN BARU -->
+    <div id="popup-pesan" style="display:none; position:fixed; right:20px; bottom:20px; z-index:9999; width:340px; background:#111827; border:2px solid #10b981; border-radius:16px; padding:18px; box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <b style="color:#34d399; font-size:18px;">💬 PESAN BARU!</b>
+        <button onclick="tutupPopup()" style="background:#1f2937; color:white; border:none; padding:4px 10px; border-radius:8px; cursor:pointer;">X</button>
+      </div>
+      <div id="popup-isi" style="margin-top:10px; font-size:16px; color:white; line-height:1.5;"></div>
+      <button onclick="tutupPopup()" style="margin-top:12px; width:100%; background:#10b981; color:white; border:none; padding:10px; border-radius:10px; font-weight:bold; cursor:pointer;">OK, SUDAH DIBACA</button>
+    </div>
+
     <main class="app-shell">
       <header class="topbar">
         <div class="brand">
           <span class="brand-mark" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="3" width="20" height="14" rx="2" />
-              <path d="M8 21h8" />
-              <path d="M12 17v4" />
-            </svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8" /><path d="M12 17v4" /></svg>
           </span>
           <h1 class="brand-title">Kasir Warnet</h1>
         </div>
-
         <div class="topbar-meta">
-          <span>Tarif Rp 4.000 / jam</span>
+          <span>1 Jam Rp 5.000 · 2 Jam Rp 9.000 · 3 Jam Rp 12.000 · Seharian Rp 25.000</span>
           <span class="meta-sep" aria-hidden="true">·</span>
           <span>Auto-refresh 3 detik</span>
         </div>
-
         <div class="topbar-actions">
           <button type="button" id="btn-manual-refresh" class="btn-refresh">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-              <polyline points="21 3 21 9 15 9" />
-            </svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36" /><polyline points="21 3 21 9 15 9" /></svg>
             <span>Refresh</span>
           </button>
+          <button type="button" onclick="aktifkanSuara()" id="aktifkan-suara" class="btn-refresh" style="border-color:#f59e0b; color:#fbbf24;">🔔 Aktifkan Suara</button>
         </div>
       </header>
 
       <section class="summary-strip" aria-label="Ringkasan Kasir Hari Ini">
         <div class="summary-cell">
           <span class="summary-label">Total Pemasukan Hari Ini</span>
-          <div class="summary-value-row">
-            <span id="total-income" class="summary-value income">Rp 0</span>
-            <span id="session-count" class="summary-sub">0 sesi</span>
-          </div>
+          <div class="summary-value-row"><span id="total-income" class="summary-value income">Rp 0</span><span id="session-count" class="summary-sub">0 sesi</span></div>
         </div>
-
         <div class="summary-cell">
           <span class="summary-label">Unit Sedang Main</span>
-          <div class="summary-value-row">
-            <span id="active-count" class="summary-value">0 / 3</span>
-            <span class="summary-sub">PC01 · PC02 · PC03</span>
-          </div>
+          <div class="summary-value-row"><span id="active-count" class="summary-value">0 / 3</span><span class="summary-sub">PC01 · PC02 · PC03</span></div>
         </div>
-
         <div class="summary-cell">
           <span class="summary-label">Sinkronisasi API</span>
-          <div class="summary-value-row">
-            <span id="last-sync" class="summary-value">--:--:--</span>
-            <span id="sync-status" class="summary-sub sync-state">Memuat...</span>
-          </div>
+          <div class="summary-value-row"><span id="last-sync" class="summary-value">--:--:--</span><span id="sync-status" class="summary-sub sync-state">Memuat...</span></div>
         </div>
       </section>
 
       <section aria-labelledby="grid-heading">
         <div class="section-header">
           <h2 id="grid-heading" class="section-title">Kontrol Billing PC</h2>
-          <span class="section-hint">Klik BUKA 1 JAM untuk mulai sesi atau tambah 1 jam</span>
+          <span class="section-hint">Pilih paket untuk mulai sesi atau tambah waktu</span>
         </div>
-
         <div id="pc-grid" class="pc-grid"></div>
       </section>
-<div style="margin-top:24px; background:#131722; border:1px solid #232a3b; border-radius:12px; padding:20px;">
-  <h3 style="margin:0 0 12px; font-family:Outfit; font-size:18px;">💬 Pesan dari Pelanggan <span id="pesan-count" style="background:#f43f5e; color:white; padding:2px 8px; border-radius:20px; font-size:12px;">0</span></h3>
-  <div id="pesan-list" style="display:flex; flex-direction:column; gap:8px; font-size:14px; color:#cbd5e1;">Belum ada pesan...</div>
-  <button onclick="loadPesan()" style="margin-top:12px; background:#181e2c; border:1px solid #323c54; color:white; padding:8px 16px; border-radius:8px; cursor:pointer;">Refresh Pesan</button>
-</div>
-<script>
-async function loadPesan(){
-  try{
-    const r = await fetch('/pesan'); const data = await r.json();
-    document.getElementById('pesan-count').textContent = data.length;
-    document.getElementById('pesan-list').innerHTML = data.length ? data.slice().reverse().map(p=>`<div style="background:#0e111a; padding:10px 12px; border-radius:8px;"><b style="color:#6ee7b7;">${p.pc}</b> <span style="color:#64748b;">${p.jam}</span><br>${p.pesan}</div>`).join('') : 'Belum ada pesan...';
-  }catch(e){}
-}
-setInterval(loadPesan, 3000); loadPesan();
-</script>
-      <div class="toast-region" aria-live="polite">
-        <span id="toast-message" class="toast-message"></span>
+
+      <div style="margin-top:24px; background:#131722; border:1px solid #232a3b; border-radius:12px; padding:20px;">
+        <h3 style="margin:0 0 12px; font-family:Outfit; font-size:18px;">💬 Pesan dari Pelanggan <span id="pesan-count" style="background:#f43f5e; color:white; padding:2px 8px; border-radius:20px; font-size:12px;">0</span></h3>
+        <div id="pesan-list" style="display:flex; flex-direction:column; gap:8px; font-size:14px; color:#cbd5e1;">Belum ada pesan...</div>
+        <button onclick="loadPesan()" style="margin-top:12px; background:#181e2c; border:1px solid #323c54; color:white; padding:8px 16px; border-radius:8px; cursor:pointer;">Refresh Pesan</button>
       </div>
+      <div class="toast-region" aria-live="polite"><span id="toast-message" class="toast-message"></span></div>
     </main>
+
+    <script>
+      // ===== SUARA + POPUP PESAN =====
+      let audioCtx = null, suaraAktif = false, intervalBunyi = null, jumlahPesanTerakhir = 0;
+      function aktifkanSuara(){
+        try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); }catch(e){}
+        suaraAktif = true;
+        const b = document.getElementById('aktifkan-suara'); if(b) b.style.display = 'none';
+        bunyiDing();
+      }
+      function bunyiDingSekali(){
+        if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if(audioCtx.state === 'suspended') audioCtx.resume();
+        [880, 1100, 1320, 1760].forEach((freq, i)=>{
+          const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+          o.connect(g); g.connect(audioCtx.destination);
+          o.frequency.value = freq; o.type = 'sine';
+          const t = audioCtx.currentTime + i*0.25;
+          g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.01, t+0.3);
+          o.start(t); o.stop(t+0.35);
+        });
+      }
+      function bunyiDing(){
+        bunyiDingSekali(); setTimeout(bunyiDingSekali, 600); setTimeout(bunyiDingSekali, 1200);
+        clearInterval(intervalBunyi);
+        intervalBunyi = setInterval(()=>{ if(document.getElementById('popup-pesan').style.display === 'block') bunyiDingSekali(); else clearInterval(intervalBunyi); }, 3000);
+      }
+      function tutupPopup(){ document.getElementById('popup-pesan').style.display = 'none'; clearInterval(intervalBunyi); }
+      async function loadPesan(){
+        try{
+          const r = await fetch('/pesan'); const data = await r.json();
+          document.getElementById('pesan-count').textContent = data.length;
+          document.getElementById('pesan-list').innerHTML = data.length ? data.slice().reverse().map(p=>`<div style="background:#0e111a; padding:10px 12px; border-radius:8px;"><b style="color:#6ee7b7;">${p.pc}</b> <span style="color:#64748b;">${p.jam}</span><br>${p.pesan}</div>`).join('') : 'Belum ada pesan...';
+          if(data.length > jumlahPesanTerakhir){
+            const baru = data[data.length - 1];
+            if(jumlahPesanTerakhir !== 0 || data.length === 1){
+              if(suaraAktif) bunyiDing();
+              document.getElementById('popup-isi').innerHTML = `<b style="color:#fbbf24;">${baru.pc} - ${baru.jam}</b><br>${baru.pesan}`;
+              document.getElementById('popup-pesan').style.display = 'block';
+              document.title = "🔔 PESAN BARU! - " + baru.pc;
+              setTimeout(()=>{ document.title = "Kasir Warnet"; }, 5000);
+              if(Notification.permission === 'granted'){ new Notification(`Pesan dari ${baru.pc}`, {body: baru.pesan}); }
+            }
+            jumlahPesanTerakhir = data.length;
+          }
+        }catch(e){}
+      }
+      if(Notification.permission === 'default'){ Notification.requestPermission(); }
+      setInterval(loadPesan, 2000); loadPesan();
+    </script>
 
     <script>
       (function () {
         'use strict';
-
         const PC_LIST = ['PC01', 'PC02', 'PC03'];
-        const PRICE_PER_HOUR = 4000;
         const DEFAULT_SESSION_SECONDS = 3600;
         const AUTO_REFRESH_MS = 3000;
 
-        // Semua state disimpan di memori JS (tanpa database, tanpa localStorage)
+        // ===== BARU: HARGA PAKET - HARUS SAMA KAYA server.py =====
+        const PAKET = {
+          '1jam':     { label: '1 JAM',     harga: 5000,  durasi: 3600 },
+          '2jam':     { label: '2 JAM',     harga: 9000,  durasi: 7200 },
+          '3jam':     { label: '3 JAM',     harga: 12000, durasi: 10800 },
+          'seharian': { label: 'SEHARIAN',  harga: 25000, durasi: 36000 },
+        };
+
         const state = {
-          pcs: {
-            PC01: { status: 'locked', remainingSeconds: 0, busy: false },
-            PC02: { status: 'locked', remainingSeconds: 0, busy: false },
-            PC03: { status: 'locked', remainingSeconds: 0, busy: false },
-          },
-          incomeToday: 0,
-          serverProvidesIncome: false,
-          lastSyncTime: null,
-          syncError: false,
+          pcs: { PC01: { status: 'locked', remainingSeconds: 0, busy: false }, PC02: { status: 'locked', remainingSeconds: 0, busy: false }, PC03: { status: 'locked', remainingSeconds: 0, busy: false } },
+          incomeToday: 0, sessionCount: 0, serverProvidesIncome: false, lastSyncTime: null, syncError: false,
         };
-
         const els = {
-          pcGrid: document.getElementById('pc-grid'),
-          totalIncome: document.getElementById('total-income'),
-          sessionCount: document.getElementById('session-count'),
-          activeCount: document.getElementById('active-count'),
-          lastSync: document.getElementById('last-sync'),
-          syncStatus: document.getElementById('sync-status'),
-          btnRefresh: document.getElementById('btn-manual-refresh'),
-          toast: document.getElementById('toast-message'),
+          pcGrid: document.getElementById('pc-grid'), totalIncome: document.getElementById('total-income'),
+          sessionCount: document.getElementById('session-count'), activeCount: document.getElementById('active-count'),
+          lastSync: document.getElementById('last-sync'), syncStatus: document.getElementById('sync-status'),
+          btnRefresh: document.getElementById('btn-manual-refresh'), toast: document.getElementById('toast-message'),
         };
-
         let toastTimer = null;
-
-        function formatRupiah(amount) {
-          const safe = Number.isFinite(amount) ? Math.max(0, Math.round(amount)) : 0;
-          return 'Rp ' + safe.toLocaleString('id-ID');
-        }
-
-        function formatDuration(totalSeconds) {
-          const safe = Math.max(0, Math.floor(Number(totalSeconds) || 0));
-          const hours = Math.floor(safe / 3600);
-          const minutes = Math.floor((safe % 3600) / 60);
-          const seconds = safe % 60;
-          return [hours, minutes, seconds]
-            .map(function (unit) {
-              return String(unit).padStart(2, '0');
-            })
-            .join(':');
-        }
-
-        function formatClock(date) {
-          if (!date) return '--:--:--';
-          return [date.getHours(), date.getMinutes(), date.getSeconds()]
-            .map(function (unit) {
-              return String(unit).padStart(2, '0');
-            })
-            .join(':');
-        }
-
-        function isPlayingStatus(rawStatus) {
-          if (!rawStatus) return false;
-          const normalized = String(rawStatus).trim().toLowerCase();
-          return (
-            normalized === 'unlocked' ||
-            normalized === 'playing' ||
-            normalized === 'active' ||
-            normalized === 'open' ||
-            normalized === 'on' ||
-            normalized === 'lagi main'
-          );
-        }
-
-        function showToast(message, type) {
-          if (toastTimer) {
-            clearTimeout(toastTimer);
-          }
-          els.toast.textContent = message;
-          els.toast.className = 'toast-message is-visible ' + (type === 'error' ? 'is-error' : 'is-success');
-          toastTimer = setTimeout(function () {
-            els.toast.classList.remove('is-visible');
-          }, 3200);
-        }
+        function formatRupiah(amount) { const safe = Number.isFinite(amount) ? Math.max(0, Math.round(amount)) : 0; return 'Rp ' + safe.toLocaleString('id-ID'); }
+        function formatDuration(totalSeconds) { const safe = Math.max(0, Math.floor(Number(totalSeconds) || 0)); const h = Math.floor(safe / 3600), m = Math.floor((safe % 3600) / 60), s = safe % 60; return [h,m,s].map(u=>String(u).padStart(2,'0')).join(':'); }
+        function formatClock(date) { if (!date) return '--:--:--'; return [date.getHours(), date.getMinutes(), date.getSeconds()].map(u=>String(u).padStart(2,'0')).join(':'); }
+        function isPlayingStatus(raw) { if (!raw) return false; const n = String(raw).trim().toLowerCase(); return ['unlocked','playing','active','open','on','lagi main'].includes(n); }
+        function showToast(message, type) { if (toastTimer) clearTimeout(toastTimer); els.toast.textContent = message; els.toast.className = 'toast-message is-visible ' + (type === 'error' ? 'is-error' : 'is-success'); toastTimer = setTimeout(()=>els.toast.classList.remove('is-visible'), 3200); }
 
         function buildCards() {
           const fragment = document.createDocumentFragment();
-
           PC_LIST.forEach(function (pcId, idx) {
             const card = document.createElement('article');
-            card.className = 'pc-card';
-            card.id = 'card-' + pcId;
-            card.setAttribute('data-state', 'locked');
-
+            card.className = 'pc-card'; card.id = 'card-' + pcId; card.setAttribute('data-state', 'locked');
             card.innerHTML =
               '<div class="pc-card-top">' +
               '  <div class="pc-identity">' +
-              '    <div class="pc-icon-box" aria-hidden="true">' +
-              '      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-              '        <rect x="2" y="3" width="20" height="14" rx="2" />' +
-              '        <line x1="8" y1="21" x2="16" y2="21" />' +
-              '        <line x1="12" y1="17" x2="12" y2="21" />' +
-              '      </svg>' +
-              '    </div>' +
-              '    <div>' +
-              '      <h3 class="pc-name">' + pcId + '</h3>' +
-              '      <div class="pc-role">Unit Gaming ' + (idx + 1) + '</div>' +
-              '    </div>' +
+              '    <div class="pc-icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" /><line x1="8" y1="21" x2="16" y2="21" /><line x1="12" y1="17" x2="12" y2="21" /></svg></div>' +
+              '    <div><h3 class="pc-name">' + pcId + '</h3><div class="pc-role">Unit Gaming ' + (idx + 1) + '</div></div>' +
               '  </div>' +
-              '  <span id="badge-' + pcId + '" class="status-badge locked">' +
-              '    <span id="badge-icon-' + pcId + '" aria-hidden="true"></span>' +
-              '    <span id="badge-text-' + pcId + '">TERKUNCI</span>' +
-              '  </span>' +
+              '  <span id="badge-' + pcId + '" class="status-badge locked"><span id="badge-icon-' + pcId + '"></span><span id="badge-text-' + pcId + '">TERKUNCI</span></span>' +
               '</div>' +
               '<div class="timer-panel">' +
-              '  <div class="timer-header">' +
-              '    <span class="timer-label">Sisa Waktu</span>' +
-              '    <span class="timer-rate">Rp 4.000 / jam</span>' +
-              '  </div>' +
+              '  <div class="timer-header"><span class="timer-label">Sisa Waktu</span><span class="timer-rate" id="rate-' + pcId + '">Pilih paket di bawah</span></div>' +
               '  <div id="timer-' + pcId + '" class="timer-digits">00:00:00</div>' +
-              '  <div class="progress-track" aria-hidden="true">' +
-              '    <div id="progress-' + pcId + '" class="progress-fill"></div>' +
-              '  </div>' +
-              '  <div id="foot-' + pcId + '" class="timer-foot">Siap disewa · Klik BUKA 1 JAM</div>' +
+              '  <div class="progress-track"><div id="progress-' + pcId + '" class="progress-fill"></div></div>' +
+              '  <div id="foot-' + pcId + '" class="timer-foot">Siap disewa · Pilih paket</div>' +
               '</div>' +
               '<div class="card-actions">' +
-              '  <button type="button" id="btn-open-' + pcId + '" class="btn btn-open">' +
-              '    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-              '      <rect x="3" y="11" width="18" height="11" rx="2" />' +
-              '      <path d="M7 11V7a5 5 0 0 1 9.9-1" />' +
-              '    </svg>' +
-              '    <span>BUKA 1 JAM</span>' +
-              '  </button>' +
-              '  <button type="button" id="btn-lock-' + pcId + '" class="btn btn-lock">' +
-              '    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-              '      <rect x="3" y="11" width="18" height="11" rx="2" />' +
-              '      <path d="M7 11V7a5 5 0 0 1 10 0v4" />' +
-              '    </svg>' +
-              '    <span>KUNCI</span>' +
-              '  </button>' +
+              '  <button type="button" id="btn-open-' + pcId + '" class="btn btn-open"><span>BUKA 1 JAM</span></button>' +
+              '  <button type="button" id="btn-lock-' + pcId + '" class="btn btn-lock"><span>KUNCI</span></button>' +
+              '</div>' +
+              // ===== BARU: TOMBOL PAKET =====
+              '<div class="paket-label">🎟️ Harga Paket — klik untuk buka / perpanjang</div>' +
+              '<div class="paket-grid">' +
+              '  <button type="button" class="btn-paket paket-1jam" data-pc="' + pcId + '" data-paket="1jam">1 JAM<small>Rp 5.000</small></button>' +
+              '  <button type="button" class="btn-paket paket-2jam" data-pc="' + pcId + '" data-paket="2jam">2 JAM<small>Rp 9.000</small></button>' +
+              '  <button type="button" class="btn-paket paket-3jam" data-pc="' + pcId + '" data-paket="3jam">3 JAM<small>Rp 12.000</small></button>' +
+              '  <button type="button" class="btn-paket paket-seharian" data-pc="' + pcId + '" data-paket="seharian">SEHARIAN<small>Rp 25.000</small></button>' +
               '</div>';
-
             fragment.appendChild(card);
           });
-
           els.pcGrid.appendChild(fragment);
-
           PC_LIST.forEach(function (pcId) {
-            document.getElementById('btn-open-' + pcId).addEventListener('click', function () {
-              handleOpenPc(pcId);
-            });
-            document.getElementById('btn-lock-' + pcId).addEventListener('click', function () {
-              handleLockPc(pcId);
+            document.getElementById('btn-open-' + pcId).addEventListener('click', ()=> handleOpenPc(pcId, '1jam'));
+            document.getElementById('btn-lock-' + pcId).addEventListener('click', ()=> handleLockPc(pcId));
+          });
+          // Pasang klik paket
+          document.querySelectorAll('.btn-paket').forEach(btn=>{
+            btn.addEventListener('click', ()=>{
+              handleOpenPc(btn.dataset.pc, btn.dataset.paket);
             });
           });
         }
 
-        function lockSvg() {
-          return (
-            '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
-            '<rect x="3" y="11" width="18" height="11" rx="2" />' +
-            '<path d="M7 11V7a5 5 0 0 1 10 0v4" />' +
-            '</svg>'
-          );
-        }
-
-        function playSvg() {
-          return (
-            '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">' +
-            '<polygon points="6 4 20 12 6 20 6 4" />' +
-            '</svg>'
-          );
-        }
+        function lockSvg() { return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>'; }
+        function playSvg() { return '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4" /></svg>'; }
 
         function render() {
           let activeUnits = 0;
-
           PC_LIST.forEach(function (pcId) {
             const pc = state.pcs[pcId];
             const playing = pc.status === 'playing';
             if (playing) activeUnits += 1;
-
             const card = document.getElementById('card-' + pcId);
             const badge = document.getElementById('badge-' + pcId);
             const badgeIcon = document.getElementById('badge-icon-' + pcId);
@@ -1003,30 +314,19 @@ setInterval(loadPesan, 3000); loadPesan();
             const foot = document.getElementById('foot-' + pcId);
             const btnOpen = document.getElementById('btn-open-' + pcId);
             const btnLock = document.getElementById('btn-lock-' + pcId);
-
             card.setAttribute('data-state', playing ? 'playing' : 'locked');
             badge.className = 'status-badge ' + (playing ? 'playing' : 'locked');
             badgeIcon.innerHTML = playing ? playSvg() : lockSvg();
             badgeText.textContent = playing ? 'LAGI MAIN' : 'TERKUNCI';
-
             timer.textContent = formatDuration(pc.remainingSeconds);
-
-            const progressRatio = playing
-              ? Math.min(100, Math.max(2, (pc.remainingSeconds / DEFAULT_SESSION_SECONDS) * 100))
-              : 0;
+            const progressRatio = playing ? Math.min(100, Math.max(2, (pc.remainingSeconds / DEFAULT_SESSION_SECONDS) * 100)) : 0;
             progress.style.width = progressRatio.toFixed(1) + '%';
-
-            foot.textContent = playing
-              ? 'Sesi aktif · Klik BUKA 1 JAM untuk tambah waktu'
-              : 'Siap disewa · Klik BUKA 1 JAM';
-
-            btnOpen.disabled = pc.busy;
-            btnLock.disabled = pc.busy;
+            foot.textContent = playing ? 'Sesi aktif · Klik paket untuk tambah waktu' : 'Siap disewa · Pilih paket';
+            btnOpen.disabled = pc.busy; btnLock.disabled = pc.busy;
+            document.querySelectorAll(`.btn-paket[data-pc="${pcId}"]`).forEach(b=> b.disabled = pc.busy);
           });
-
           els.totalIncome.textContent = formatRupiah(state.incomeToday);
-          const totalSessions = Math.floor(state.incomeToday / PRICE_PER_HOUR);
-          els.sessionCount.textContent = totalSessions + ' sesi';
+          els.sessionCount.textContent = state.sessionCount + ' sesi';
           els.activeCount.textContent = activeUnits + ' / ' + PC_LIST.length;
           els.lastSync.textContent = formatClock(state.lastSyncTime);
           els.syncStatus.textContent = state.syncError ? 'Gagal terhubung' : 'Terhubung';
@@ -1037,190 +337,68 @@ setInterval(loadPesan, 3000); loadPesan();
           const pc = state.pcs[pcId];
           const wasPlaying = pc.status === 'playing';
           const nowPlaying = isPlayingStatus(data && data.status);
-
           pc.status = nowPlaying ? 'playing' : 'locked';
-
-          // Gunakan sisa waktu dari server bila tersedia, atau hitung di memori bila API hanya mengirim {"status":"..."}
-          const serverRemaining =
-            data && typeof data.remainingSeconds === 'number'
-              ? data.remainingSeconds
-              : data && typeof data.sisa_waktu === 'number'
-                ? data.sisa_waktu
-                : data && typeof data.remaining === 'number'
-                  ? data.remaining
-                  : null;
-
-          if (serverRemaining !== null) {
-            pc.remainingSeconds = nowPlaying ? Math.max(0, Math.floor(serverRemaining)) : 0;
-          } else if (nowPlaying && !wasPlaying) {
-            pc.remainingSeconds = DEFAULT_SESSION_SECONDS;
-          } else if (!nowPlaying) {
-            pc.remainingSeconds = 0;
-          }
-
-          // Gunakan total pemasukan hari ini dari server bila tersedia
-          const serverIncome =
-            data && typeof data.incomeToday === 'number'
-              ? data.incomeToday
-              : data && typeof data.totalPemasukan === 'number'
-                ? data.totalPemasukan
-                : data && typeof data.pemasukan === 'number'
-                  ? data.pemasukan
-                  : null;
-
-          if (serverIncome !== null) {
-            state.serverProvidesIncome = true;
-            state.incomeToday = serverIncome;
-          }
+          const serverRemaining = data && typeof data.remainingSeconds === 'number' ? data.remainingSeconds : data && typeof data.sisa_waktu === 'number' ? data.sisa_waktu : data && typeof data.remaining === 'number' ? data.remaining : null;
+          if (serverRemaining !== null) { pc.remainingSeconds = nowPlaying ? Math.max(0, Math.floor(serverRemaining)) : 0; }
+          else if (nowPlaying && !wasPlaying) { pc.remainingSeconds = DEFAULT_SESSION_SECONDS; }
+          else if (!nowPlaying) { pc.remainingSeconds = 0; }
+          const serverIncome = data && typeof data.incomeToday === 'number' ? data.incomeToday : data && typeof data.totalPemasukan === 'number' ? data.totalPemasukan : data && typeof data.pemasukan === 'number' ? data.pemasukan : null;
+          if (serverIncome !== null) { state.serverProvidesIncome = true; state.incomeToday = serverIncome; }
         }
 
         async function fetchPcStatus(pcId) {
-          const response = await fetch('/status/' + pcId, {
-            cache: 'no-store',
-          });
-          if (!response.ok) {
-            throw new Error('HTTP ' + response.status + ' pada /status/' + pcId);
-          }
-          const data = await response.json();
-          applyApiPayload(pcId, data);
+          const response = await fetch('/status/' + pcId, { cache: 'no-store' });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          const data = await response.json(); applyApiPayload(pcId, data);
         }
-
         async function refreshAllStatus(manual) {
-          if (manual) {
-            els.btnRefresh.classList.add('is-spinning');
-          }
-          try {
-            await Promise.all(PC_LIST.map(fetchPcStatus));
-            state.lastSyncTime = new Date();
-            state.syncError = false;
-          } catch (err) {
-            state.syncError = true;
-            if (manual) {
-              showToast('Gagal mengambil status PC dari server.', 'error');
-            }
-          } finally {
-            render();
-            if (manual) {
-              setTimeout(function () {
-                els.btnRefresh.classList.remove('is-spinning');
-              }, 300);
-            }
-          }
+          if (manual) els.btnRefresh.classList.add('is-spinning');
+          try { await Promise.all(PC_LIST.map(fetchPcStatus)); state.lastSyncTime = new Date(); state.syncError = false; }
+          catch (err) { state.syncError = true; if (manual) showToast('Gagal mengambil status PC dari server.', 'error'); }
+          finally { render(); if (manual) setTimeout(()=> els.btnRefresh.classList.remove('is-spinning'), 300); }
         }
 
-        async function handleOpenPc(pcId) {
+        // ===== UBAH: handleOpenPc sekarang nerima paket =====
+        async function handleOpenPc(pcId, paketKode = '1jam') {
           const pc = state.pcs[pcId];
           if (pc.busy) return;
-
-          pc.busy = true;
-          render();
-
+          const paket = PAKET[paketKode] || PAKET['1jam'];
+          pc.busy = true; render();
           try {
-            const response = await fetch('/buka/' + pcId, {
-              cache: 'no-store',
-            });
-            if (!response.ok) {
-              throw new Error('HTTP ' + response.status);
-            }
-
-            let data = null;
-            try {
-              data = await response.json();
-            } catch (_ignore) {
-              data = null;
-            }
-
-            if (data && data.status) {
-              applyApiPayload(pcId, data);
-            } else {
-              pc.status = 'playing';
-              pc.remainingSeconds =
-                pc.remainingSeconds > 0
-                  ? pc.remainingSeconds + DEFAULT_SESSION_SECONDS
-                  : DEFAULT_SESSION_SECONDS;
-            }
-
-            if (!state.serverProvidesIncome && (!data || typeof data.incomeToday !== 'number')) {
-              state.incomeToday += PRICE_PER_HOUR;
-            }
-
+            const response = await fetch('/buka/' + pcId + '?paket=' + paketKode, { cache: 'no-store' });
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            let data = null; try { data = await response.json(); } catch (_ignore) { data = null; }
+            if (data && data.status) { applyApiPayload(pcId, data); }
+            else { pc.status = 'playing'; pc.remainingSeconds = pc.remainingSeconds > 0 ? pc.remainingSeconds + paket.durasi : paket.durasi; }
+            if (!state.serverProvidesIncome && (!data || typeof data.incomeToday !== 'number')) { state.incomeToday += paket.harga; }
+            state.sessionCount += 1;
             await refreshAllStatus(false);
-            showToast(pcId + ' dibuka 1 jam (+Rp 4.000).', 'success');
-          } catch (_err) {
-            showToast('Gagal membuka ' + pcId + '. Periksa koneksi API.', 'error');
-          } finally {
-            pc.busy = false;
-            render();
-          }
+            showToast(pcId + ' dibuka ' + paket.label + ' (' + formatRupiah(paket.harga) + ').', 'success');
+          } catch (_err) { showToast('Gagal membuka ' + pcId + '. Periksa koneksi API.', 'error'); }
+          finally { pc.busy = false; render(); }
         }
 
         async function handleLockPc(pcId) {
-          const pc = state.pcs[pcId];
-          if (pc.busy) return;
-
-          pc.busy = true;
-          render();
-
+          const pc = state.pcs[pcId]; if (pc.busy) return;
+          pc.busy = true; render();
           try {
-            const response = await fetch('/kunci/' + pcId, {
-              cache: 'no-store',
-            });
-            if (!response.ok) {
-              throw new Error('HTTP ' + response.status);
-            }
-
-            let data = null;
-            try {
-              data = await response.json();
-            } catch (_ignore) {
-              data = null;
-            }
-
-            if (data && data.status) {
-              applyApiPayload(pcId, data);
-            } else {
-              pc.status = 'locked';
-              pc.remainingSeconds = 0;
-            }
-
-            await refreshAllStatus(false);
-            showToast(pcId + ' berhasil dikunci.', 'success');
-          } catch (_err) {
-            showToast('Gagal mengunci ' + pcId + '. Periksa koneksi API.', 'error');
-          } finally {
-            pc.busy = false;
-            render();
-          }
+            const response = await fetch('/kunci/' + pcId, { cache: 'no-store' });
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            let data = null; try { data = await response.json(); } catch (_ignore) { data = null; }
+            if (data && data.status) { applyApiPayload(pcId, data); } else { pc.status = 'locked'; pc.remainingSeconds = 0; }
+            await refreshAllStatus(false); showToast(pcId + ' berhasil dikunci.', 'success');
+          } catch (_err) { showToast('Gagal mengunci ' + pcId + '. Periksa koneksi API.', 'error'); }
+          finally { pc.busy = false; render(); }
         }
-
         function tickCountdowns() {
           let changed = false;
-          PC_LIST.forEach(function (pcId) {
-            const pc = state.pcs[pcId];
-            if (pc.status === 'playing' && pc.remainingSeconds > 0) {
-              pc.remainingSeconds -= 1;
-              changed = true;
-              if (pc.remainingSeconds === 0) {
-                pc.status = 'locked';
-              }
-            }
-          });
-          if (changed) {
-            render();
-          }
+          PC_LIST.forEach(function (pcId) { const pc = state.pcs[pcId]; if (pc.status === 'playing' && pc.remainingSeconds > 0) { pc.remainingSeconds -= 1; changed = true; if (pc.remainingSeconds === 0) pc.status = 'locked'; } });
+          if (changed) render();
         }
-
-        buildCards();
-        render();
-
-        els.btnRefresh.addEventListener('click', function () {
-          refreshAllStatus(true);
-        });
-
+        buildCards(); render();
+        els.btnRefresh.addEventListener('click', ()=> refreshAllStatus(true));
         refreshAllStatus(false);
-        setInterval(function () {
-          refreshAllStatus(false);
-        }, AUTO_REFRESH_MS);
+        setInterval(()=> refreshAllStatus(false), AUTO_REFRESH_MS);
         setInterval(tickCountdowns, 1000);
       })();
     </script>
