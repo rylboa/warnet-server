@@ -33,16 +33,24 @@ def get_pc(pc_id):
 @app.route('/status/<pc_id>')
 def status(pc_id): return jsonify(get_pc(pc_id))
 
+PAKET = {
+    "1jam": {"label": "1 Jam", "durasi": 3600, "harga": 5000},
+    "2jam": {"label": "2 Jam", "durasi": 7200, "harga": 9000},
+    "3jam": {"label": "3 Jam", "durasi": 10800, "harga": 12000},
+    "seharian": {"label": "Seharian (10 Jam)", "durasi": 36000, "harga": 25000},
+}
+
 @app.route('/buka/<pc_id>')
 def buka(pc_id):
     global income_today
     if pc_id in pcs:
+        paket = PAKET.get(request.args.get("paket", "1jam"), PAKET["1jam"])
         now = time.time()
         if pcs[pc_id]["status"] == "unlocked" and pcs[pc_id]["expire"] > now:
-            pcs[pc_id]["expire"] += 3600
+            pcs[pc_id]["expire"] += paket["durasi"]
         else:
-            pcs[pc_id]["status"] = "unlocked"; pcs[pc_id]["expire"] = now + 3600
-        income_today += 4000
+            pcs[pc_id]["status"] = "unlocked"; pcs[pc_id]["expire"] = now + paket["durasi"]
+        income_today += paket["harga"]
     return jsonify(get_pc(pc_id))
 
 @app.route('/kunci/<pc_id>')
